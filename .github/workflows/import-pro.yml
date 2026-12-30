@@ -1,0 +1,65 @@
+name: Import approved VibeMind Pro source once
+
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/import-pro.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    if: github.repository == 'PedFund/VibeMind-Pro'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          repository: PedFund/AI-Salesperson
+          ref: 56858b46bdb6d5f7c2d630622efcddfdcaa3829d
+          path: .pro-transfer-source
+          persist-credentials: false
+      - name: Create the standalone source snapshot
+        run: |
+          set -euo pipefail
+          staging=$(mktemp -d)
+          git -C .pro-transfer-source archive HEAD | tar -x -C "$staging"
+          rm -rf -- .pro-transfer-source "$staging/.github"
+          rm -f -- "$staging/scripts/deploy.sh" "$staging/scripts/deploy-entry.sh" "$staging/scripts/server-deploy.sh" "$staging/Деплой.bat"
+          python3 - "$staging" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          root = Path(sys.argv[1])
+          manifest = root / "package.json"
+          package = json.loads(manifest.read_text())
+          package["scripts"].pop("deploy", None)
+          manifest.write_text(json.dumps(package, ensure_ascii=False, indent=2) + "\n")
+          (root / "README.md").write_text(
+              "# VibeMind Pro\n\n"
+              "Исходный код сайта [vibemind.pro](https://vibemind.pro). "
+              "Рабочая ветка этого репозитория – `main`.\n\n"
+              "Локальный запуск описан в [DEPLOY.md](DEPLOY.md). "
+              "Публичная справка консультанта находится в `src/lib/consultationKnowledge.ts`.\n"
+          )
+          (root / "DEPLOY.md").write_text(
+              "# Публикация vibemind.pro\n\n"
+              "Источник кода и проверки сборки – ветка `main` "
+              "[PedFund/VibeMind-Pro](https://github.com/PedFund/VibeMind-Pro).\n\n"
+              "На VPS выкладку запускает `vibemind-pro-preview-deploy.service` "
+              "после успешной проверки `mirror-ci.yml`. "
+              "Активный релиз находится в `/opt/vibemind-pro/current`. "
+              "Ключи и настройки приложения хранятся на сервере.\n\n"
+              "Для локальной разработки используйте Node.js 24. "
+              "Скопируйте `.env.example` в `.env`, заполните настройки, "
+              "затем выполните `npm ci`, `npm run db:push` и `npm run dev`.\n"
+          )
+          PY
+          cp -a "$staging/." .
+          git add --all
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Import the approved standalone VibeMind Pro site'
+          git push origin HEAD:main
