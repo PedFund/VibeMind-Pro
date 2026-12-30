@@ -1,0 +1,396 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-milk text-ink font-sans antialiased;
+}
+
+/* Живая нейросетка на фоне первого экрана ВайбМайнд */
+.vm-hero-network::before {
+  content: "";
+  position: absolute;
+  inset: -18% -26% -12% -18%;
+  z-index: 0;
+  pointer-events: none;
+  background-image: url("/images/network-bg.svg");
+  background-repeat: no-repeat;
+  background-position: 50% 52%;
+  background-size: min(1900px, 170vw) auto;
+  opacity: 0.27;
+  filter: saturate(1.05) drop-shadow(0 0 18px rgba(28, 165, 168, 0.16));
+  mix-blend-mode: screen;
+  animation: networkFloat 42s ease-in-out infinite alternate;
+  mask-image: linear-gradient(180deg, transparent 0%, black 18%, black 82%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, black 18%, black 82%, transparent 100%);
+}
+
+.vm-hero-network::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 72%, rgba(245, 247, 248, 0.08) 88%, rgba(245, 247, 248, 0.32) 100%);
+}
+
+@keyframes networkFloat {
+  0% {
+    transform: translate3d(-24px, 10px, 0) scale(1);
+    opacity: 0.2;
+  }
+  50% {
+    transform: translate3d(12px, -14px, 0) scale(1.018);
+    opacity: 0.31;
+  }
+  100% {
+    transform: translate3d(34px, 6px, 0) scale(1.035);
+    opacity: 0.25;
+  }
+}
+
+@media (max-width: 900px) {
+  .vm-hero-network::before {
+    background-position: 48% 46%;
+    background-size: 240% auto;
+    opacity: 0.22;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vm-hero-network::before {
+    animation: none;
+    transform: none;
+    opacity: 0.23;
+  }
+}
+
+/* Компактные переходы и полосы новой главной */
+.vm-section-fade {
+  background:
+    radial-gradient(circle at 86% 8%, rgba(0, 177, 180, 0.08), transparent 28%),
+    linear-gradient(180deg, rgba(7, 61, 61, 0.04), transparent 22%),
+    #f5f7f8;
+}
+
+/* Мягкий градиентный шов между секциями вместо жесткой горизонтальной границы */
+.vm-soft-boundary {
+  position: relative;
+}
+
+.vm-soft-boundary::before {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  top: -1.5rem;
+  right: 0;
+  left: 0;
+  height: 3rem;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(14, 30, 31, 0.02),
+    rgba(0, 177, 180, 0.1) 48%,
+    rgba(245, 247, 248, 0.03)
+  );
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  mask-image: linear-gradient(180deg, transparent, black 35%, black 65%, transparent);
+  -webkit-mask-image: linear-gradient(180deg, transparent, black 35%, black 65%, transparent);
+}
+
+.vm-compact-card {
+  padding: 1.5rem;
+}
+
+.vm-proof-band {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #0e1e1f;
+}
+
+.vm-proof-band.vm-soft-boundary::before {
+  top: 0;
+  height: 3.25rem;
+  background: linear-gradient(
+    180deg,
+    rgba(245, 247, 248, 0.92) 0%,
+    rgba(225, 242, 240, 0.38) 35%,
+    rgba(225, 242, 240, 0) 100%
+  );
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  mask-image: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.78) 45%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.78) 45%, transparent 100%);
+}
+
+.vm-proof-gallery {
+  position: absolute;
+  inset: -1rem;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 0.85fr;
+  gap: 0.35rem;
+  transform: scale(1.025);
+}
+
+.vm-proof-gallery img {
+  width: 100%;
+  height: 100%;
+  min-height: 30rem;
+  object-fit: cover;
+  filter: saturate(0.96) contrast(1.02) brightness(1.04);
+}
+
+.vm-proof-gallery img:nth-child(1) {
+  object-position: 50% 48%;
+}
+
+.vm-proof-gallery img:nth-child(2) {
+  object-position: 52% 50%;
+}
+
+.vm-proof-gallery img:nth-child(3) {
+  object-position: 48% 50%;
+}
+
+.vm-proof-vignette {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background:
+    radial-gradient(circle at 16% 22%, rgba(25, 201, 162, 0.1), transparent 36%),
+    linear-gradient(90deg, rgba(6, 24, 25, 0.6) 0%, rgba(7, 45, 45, 0.28) 48%, rgba(7, 33, 34, 0.18) 100%),
+    linear-gradient(180deg, rgba(4, 17, 18, 0.04), rgba(4, 17, 18, 0.3));
+}
+
+.vm-proof-copy {
+  text-shadow: 0 3px 24px rgba(0, 0, 0, 0.72);
+}
+
+.vm-proof-glass {
+  border: 1px solid rgba(255, 255, 255, 0.66);
+  border-radius: 2rem;
+  padding: 2.25rem;
+  background: linear-gradient(135deg, rgba(251, 255, 254, 0.88), rgba(241, 250, 249, 0.78));
+  box-shadow: 0 28px 80px -36px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(11px);
+  -webkit-backdrop-filter: blur(11px);
+}
+
+.vm-lab-bridge {
+  background:
+    radial-gradient(circle at 12% 40%, rgba(25, 201, 162, 0.12), transparent 30%),
+    linear-gradient(180deg, #ffffff, #f5f7f8);
+}
+
+.vm-lab-bridge-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(28, 165, 168, 0.2);
+  border-radius: 2rem;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 24px 70px -42px rgba(7, 61, 61, 0.55);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.vm-lab-bridge-card::after {
+  content: "";
+  position: absolute;
+  right: -5rem;
+  bottom: -7rem;
+  width: 15rem;
+  height: 15rem;
+  border-radius: 999px;
+  background: rgba(25, 201, 162, 0.12);
+  filter: blur(24px);
+  pointer-events: none;
+}
+
+@media (max-width: 767px) {
+  .vm-proof-gallery {
+    grid-template-columns: 1.15fr 0.85fr;
+  }
+
+  .vm-proof-gallery img:nth-child(3) {
+    display: none;
+  }
+
+  .vm-proof-gallery img {
+    min-height: 43rem;
+  }
+
+  .vm-proof-vignette {
+    background:
+      linear-gradient(180deg, rgba(6, 26, 27, 0.52), rgba(4, 25, 26, 0.62)),
+      linear-gradient(90deg, rgba(7, 61, 61, 0.2), rgba(8, 23, 24, 0.24));
+  }
+
+  .vm-proof-glass {
+    border-radius: 1.5rem;
+    padding: 1.6rem 1rem;
+  }
+}
+
+.vm-process-card {
+  overflow: hidden;
+  box-shadow: 0 18px 45px -28px rgba(7, 61, 61, 0.35);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.vm-process-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 1.5rem auto;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #1ca5a8, #19c9a2, transparent);
+}
+
+.vm-process-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(28, 165, 168, 0.3);
+  box-shadow: 0 24px 55px -30px rgba(7, 61, 61, 0.5);
+}
+
+.vm-roadmap-section {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 80% 20%, rgba(0, 217, 166, 0.14), transparent 30%),
+    radial-gradient(circle at 16% 78%, rgba(0, 177, 180, 0.18), transparent 34%),
+    linear-gradient(135deg, #111111, #0e1e1f 48%, #073d3d);
+}
+
+.vm-roadmap-section.vm-soft-boundary {
+  overflow: visible;
+}
+
+.vm-roadmap-node,
+.vm-roadmap-result {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+}
+
+.vm-roadmap-node {
+  border-radius: 1.5rem;
+  padding: 1.25rem 1rem;
+  text-align: center;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.vm-roadmap-result {
+  border-radius: 1rem;
+  padding: 0.85rem 1rem;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.vm-roadmap-arrow {
+  color: #19c9a2;
+  font-size: 2rem;
+  line-height: 1;
+  text-align: center;
+  filter: drop-shadow(0 0 10px rgba(25, 201, 162, 0.35));
+}
+
+.vm-training-band {
+  background:
+    radial-gradient(circle at 78% 22%, rgba(0, 217, 166, 0.14), transparent 30%),
+    linear-gradient(135deg, #0e1e1f 0%, #073d3d 64%, #12605f 140%);
+}
+
+.vm-faq-teaser {
+  border-block: 1px solid rgba(28, 165, 168, 0.12);
+  background:
+    radial-gradient(circle at 86% 50%, rgba(0, 217, 166, 0.1), transparent 28%),
+    linear-gradient(110deg, #ffffff, #eef7f7);
+}
+
+@media (max-width: 1023px) {
+  .vm-roadmap-arrow {
+    transform: rotate(90deg);
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center gap-2 rounded-2xl bg-gold px-8 py-4 text-base font-semibold text-white shadow-gold transition-all hover:bg-gold-hover hover:-translate-y-0.5 disabled:opacity-50 disabled:pointer-events-none;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center gap-2 rounded-2xl border border-line bg-transparent px-8 py-4 text-base font-semibold text-brown-light transition-all hover:bg-milk;
+  }
+  .card {
+    @apply rounded-3xl border border-line bg-white shadow-soft;
+  }
+  .section-title {
+    @apply text-3xl md:text-4xl font-bold text-brown-deep;
+  }
+  .title-underline {
+    @apply mx-auto mt-3 h-1 w-20 rounded-full bg-gold;
+  }
+  .input-base {
+    @apply w-full rounded-2xl border border-line bg-white px-4 py-3.5 text-[15px] text-ink transition-all focus:outline-none focus:border-gold focus:ring-[3px] focus:ring-gold/15;
+  }
+  .label-base {
+    @apply mb-2 block text-sm font-semibold text-brown-deep;
+  }
+
+  /* ===== Компоненты страницы «ВайбМайнд» (бирюзовая гамма VibeZmest) ===== */
+  .btn-teal {
+    @apply inline-flex items-center gap-2 rounded-2xl px-8 py-4 text-base font-semibold text-white shadow-teal transition-all hover:-translate-y-0.5 disabled:opacity-50;
+    background: linear-gradient(135deg, #1ca5a8, #19c9a2);
+  }
+  .btn-teal:hover {
+    background: linear-gradient(135deg, #22b9bc, #25d9b0);
+  }
+  .btn-teal-outline {
+    @apply inline-flex items-center gap-2 rounded-2xl border border-teal/50 px-8 py-4 text-base font-semibold text-teal-dark transition-all hover:bg-teal/5;
+  }
+  .vm-title {
+    @apply text-3xl font-bold text-graphite md:text-4xl;
+  }
+  .vm-underline {
+    @apply mx-auto mt-3 h-1 w-24 rounded-full;
+    background: linear-gradient(90deg, transparent, #1ca5a8, #19c9a2, transparent);
+  }
+  .vm-card {
+    @apply rounded-3xl border border-teal/15 p-8 transition-all hover:-translate-y-1;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(248, 251, 252, 0.82));
+    box-shadow: 0 10px 30px -12px rgba(7, 61, 61, 0.15);
+  }
+}
+
+/* Анимация появления сообщений чата */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.fade-in-up {
+  animation: fadeInUp 0.4s ease;
+}
+
+/* Мигающий индикатор записи */
+@keyframes recPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+.rec-pulse {
+  animation: recPulse 1s infinite;
+}
