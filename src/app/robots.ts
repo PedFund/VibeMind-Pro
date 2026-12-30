@@ -10,7 +10,7 @@ import { SITE_INDEXABLE, SITE_URL } from "@/lib/seo/profile";
  * Gemini. Поэтому каждый агент перечислен поименно.
  *
  * Закрыты только `/admin` и `/api`: админка и роуты, которые тратят деньги на
- * OpenRouter и пишут в базу.
+ * WikiVibe и пишут в базу.
  */
 
 /**

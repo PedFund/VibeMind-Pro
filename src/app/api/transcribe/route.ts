@@ -1,17 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
-import { transcribeAudio } from "@/lib/openrouter";
+import { transcribeAudio, wikiVibeAudioConfigured } from "@/lib/wikivibe";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
+
+export function GET() {
+  return NextResponse.json({ available: wikiVibeAudioConfigured() }, { headers: { "Cache-Control": "no-store" } });
+}
 
 /** Заголовку content-length верить нельзя — проверяем реальный размер файла. */
 const MAX_AUDIO_BYTES = 5 * 1024 * 1024;
 
 /**
  * POST /api/transcribe (multipart: audio)
- * Распознавание речи через бесплатные модели OpenRouter.
+ * Распознавание речи через настроенную аудиомодель WikiVibe.
  */
 export async function POST(req: NextRequest) {
+  if (!wikiVibeAudioConfigured()) {
+    return NextResponse.json({ error: "Голосовой ввод недоступен. Введите текст вручную." }, { status: 503 });
+  }
   try {
     const form = await req.formData();
     const audio = form.get("audio");

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { chatJson } from "@/lib/openrouter";
+import { chatJson } from "@/lib/wizardAi";
 import { ObjectionResponseSchema } from "@/lib/schemas";
 import { formatMoney } from "@/lib/pricing";
 

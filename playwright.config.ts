@@ -6,7 +6,7 @@ import { defineConfig, devices } from "@playwright/test";
  * Ключевое:
  * - webServer поднимает dev-сервер сам и гасит после прогона;
  * - DATABASE_URL указывает на ОТДЕЛЬНУЮ тестовую базу — рабочая dev.db не трогается;
- * - тесты с тегом @live (живой OpenRouter) исключены из обычного прогона.
+ * - тесты с тегом @live (живой WikiVibe) исключены из обычного прогона.
  */
 const PORT = 3100;
 const BASE_URL = `http://127.0.0.1:${PORT}`;

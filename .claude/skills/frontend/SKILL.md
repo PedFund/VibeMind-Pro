@@ -113,7 +113,7 @@ src/
 │   ├── Screen5Booking.tsx     # шаг 5: календарь + форма контактов
 │   └── Screen6Success.tsx     # финал: подтверждение брони
 ├── store/wizardStore.ts       # Zustand + persist("ai-salesperson-wizard", localStorage)
-└── lib/                       # НЕ фронтенд-специфика — pricing, openrouter, prisma и т.д.
+└── lib/                       # НЕ фронтенд-специфика — pricing, wikivibe, prisma и т.д.
 ```
 
 ## Состояние визарда (`src/store/wizardStore.ts`)

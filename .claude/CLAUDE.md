@@ -15,7 +15,7 @@
 
 ## Стек
 
-Next.js 14 (App Router) · TypeScript · Tailwind (палитра в `tailwind.config.ts`: brown-deep #3E2723, gold #D4AF37, milk #FAF9F6, ink #2C1B18) · Zustand+persist (`src/store/wizardStore.ts`) · SQLite+Prisma (`prisma/schema.prisma`: TimeSlot, Booking) · OpenRouter (Qwen — текст/JSON, Whisper Large V3 — голос).
+Next.js 14 (App Router) · TypeScript · Tailwind (палитра в `tailwind.config.ts`: brown-deep #3E2723, gold #D4AF37, milk #FAF9F6, ink #2C1B18) · Zustand+persist (`src/store/wizardStore.ts`) · SQLite+Prisma (`prisma/schema.prisma`: TimeSlot, Booking) · WikiVibe (модели задаются в настройках сервера).
 
 ## Ключевые файлы
 
@@ -25,7 +25,7 @@ Next.js 14 (App Router) · TypeScript · Tailwind (палитра в `tailwind.c
 | Системный промпт AI-продажника | `prompts/assistant-system.md` (v1.0 от заказчика, 18.07.2026, адаптирован) |
 | Детерминированный выбор модулей по роли | `src/lib/moduleSelection.ts` (матрица «роль → модули/занятия»; AI модули НЕ выбирает) |
 | База знаний (RAG) | `knowledge/*.md` — это Obsidian-vault, открывать как vault |
-| OpenRouter-клиент (chat, JSON-retry, whisper) | `src/lib/openrouter.ts` |
+| Клиент WikiVibe | `src/lib/wikivibe.ts` |
 | Zod-схемы AI-ответов и входных данных | `src/lib/schemas.ts` |
 | Админ-сессия (HMAC-cookie) | `src/lib/adminAuth.ts` |
 | Факты о компании для машин (GEO) | `src/lib/seo/profile.ts` — ЕДИНСТВЕННОЕ место правки названия, контактов, услуг, модулей и продуктов. Из него собираются `/llms.txt`, `/llms-full.txt`, `/identity.json`, `/ai.json`, разметка Schema.org и sitemap |
@@ -59,13 +59,13 @@ npm run deploy     # деплой на прод (пароль не нужен, �
 | `e2e/geo.spec.ts` | видимость для ИИ-поисковиков: robots.txt пускает GPTBot/ClaudeBot/PerplexityBot · sitemap · llms.txt · identity.json · ai.json · /.well-known/ai.txt · разметка Organization/WebSite/Course/Person/FAQPage · все вопросы FAQ видны в HTML |
 
 **Три правила, без которых тесты ломаются:**
-1. AI всегда мокается (`mockAi(page)` в `beforeEach`) — живой OpenRouter медленный,
+1. AI всегда мокается (`mockAi(page)` в `beforeEach`) — живой WikiVibe медленный,
    платный и недетерминированный.
 2. Тесты работают с отдельной базой `test.db`; рабочая `dev.db` не трогается.
 3. Визард стартует с `/app?new=1` — иначе состояние из `localStorage` протекает
    между тестами.
 
-Ключи — в `.env` (не в git): `OPENROUTER_API_KEY`, модели `OPENROUTER_MODEL` / `OPENROUTER_WHISPER_MODEL`.
+Ключ и модели задаются на сервере: `WIKIVIBE_API_KEY`, `WIKIVIBE_CHAT_MODEL`, `WIKIVIBE_AUDIO_MODEL`.
 
 ## GEO — видимость в ИИ-поисковиках
 
@@ -109,7 +109,7 @@ npm run geo:audit -- https://vibemind.by
 - Весь интерфейс и AI-контент — строго на русском.
 - AI НЕ придумывает цены: расчёт детерминированный на бэкенде (`calculateCost`).
 - Ответы Qwen валидируются Zod; при ошибке — один повторный запрос с текстом ошибки.
-- Голосовой ввод: MediaRecorder → `/api/transcribe` → Whisper; текст вставляется «сырым», без постобработки; всегда есть текстовый фолбэк.
+- Голосовой ввод: MediaRecorder → `/api/transcribe` → выбранная аудиомодель WikiVibe. Ввод с клавиатуры доступен всегда.
 - Ошибки пользователю — дружелюбные, на русском, без stack trace.
 - Никаких фейковых демо-данных в БД: чистая база, слоты добавляет админ.
 - При изменении данных Шага 1 зависимые AI-блоки регенерируются (fingerprint в сторе).

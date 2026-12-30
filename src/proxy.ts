@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 /**
  * Ограничение частоты запросов к API.
  *
- * Зачем: шесть роутов `/api/ai/**` ходят в OpenRouter за деньги, `/api/bookings`
+ * Зачем: шесть роутов `/api/ai/**` ходят в WikiVibe за деньги, `/api/bookings`
  * может занять все свободные слоты эксперта, `/api/diagnostics` — засыпать базу.
  * Без лимитов скрипт в двадцать строк выжигает баланс за ночь, а сайт при этом
  * формально «работает».
@@ -29,8 +29,8 @@ type Rule = {
 const JSON_BODY = 100 * 1024;
 
 const RULES: Rule[] = [
-  // Whisper: платно и тяжело, аудио приходит файлом
-  { key: "transcribe", match: (p) => p.startsWith("/api/transcribe"), limit: 5, maxBody: 5 * 1024 * 1024 },
+  // Распознавание речи, аудио приходит файлом
+  { key: "transcribe", match: (p, method) => p === "/api/transcribe" && method === "POST", limit: 5, maxBody: 5 * 1024 * 1024 },
   // Все обращения к модели
   { key: "ai", match: (p) => p.startsWith("/api/ai/"), limit: 20, maxBody: JSON_BODY },
   { key: "consultation", match: (p, method) => p === "/api/consultation/chat" && method === "POST", limit: 6, maxBody: 64 * 1024 },

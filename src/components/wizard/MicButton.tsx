@@ -9,7 +9,7 @@ type MicState = "idle" | "recording" | "transcribing";
  * Голосовой ввод (ТЗ, раздел 6):
  * 1) иконка микрофона → старт записи (MediaRecorder);
  * 2) красная кнопка «■ Стоп» + мигающий индикатор + таймер, запись до ручного стопа;
- * 3) «Распознаем речь...» → Whisper → текст вставляется в поле.
+ * 3) «Распознаем речь...» → WikiVibe → текст вставляется в поле.
  * Текстовый фолбэк всегда доступен: это просто кнопка рядом с textarea.
  */
 export default function MicButton({
@@ -19,6 +19,7 @@ export default function MicButton({
   onText: (text: string) => void;
   className?: string;
 }) {
+  const [available, setAvailable] = useState(false);
   const [state, setState] = useState<MicState>("idle");
   const [seconds, setSeconds] = useState(0);
   const [error, setError] = useState("");
@@ -28,7 +29,15 @@ export default function MicButton({
   const startTimeRef = useRef(0);
 
   useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/transcribe", { cache: "no-store", signal: controller.signal })
+      .then((response) => response.ok ? response.json() : null)
+      .then((status) => {
+        if (!controller.signal.aborted) setAvailable(status?.available === true);
+      })
+      .catch(() => {});
     return () => {
+      controller.abort();
       if (timerRef.current) clearInterval(timerRef.current);
       recorderRef.current?.stream.getTracks().forEach((t) => t.stop());
     };
@@ -54,7 +63,7 @@ export default function MicButton({
         const durationMs = Date.now() - startTimeRef.current;
         const type = rec.mimeType || "audio/webm";
         const blob = new Blob(chunksRef.current, { type });
-        // Слишком короткое/пустое аудио → Whisper галлюцинирует. Просим повторить.
+        // Короткая запись дает ненадежное распознавание.
         if (durationMs < 900 || blob.size < 1200) {
           setError("Слишком коротко — говорите чуть дольше и повторите.");
           setState("idle");
@@ -62,7 +71,7 @@ export default function MicButton({
         }
         setState("transcribing");
         try {
-          // Whisper на OpenRouter не декодирует webm/opus — конвертируем в WAV 16 кГц
+          // Преобразуем запись в WAV 16 кГц для распознавания.
           const wav = await blobToWav16k(blob);
           if ((await blobLoudness(wav)) < 0.006) {
             setError("Не слышно голоса — проверьте микрофон и повторите.");
@@ -71,8 +80,8 @@ export default function MicButton({
           }
           await transcribe(wav, "recording.wav");
         } catch {
-          // Если конвертация не удалась — пробуем отправить исходную запись
-          await transcribe(blob, type.includes("wav") ? "recording.wav" : "recording.webm");
+          setError("Не удалось подготовить аудио. Введите текст вручную.");
+          setState("idle");
         }
       };
       recorderRef.current = rec;
@@ -112,6 +121,8 @@ export default function MicButton({
       setState("idle");
     }
   }
+
+  if (!available) return null;
 
   const mm = String(Math.floor(seconds / 60)).padStart(2, "0");
   const ss = String(seconds % 60).padStart(2, "0");

@@ -3,9 +3,7 @@
 /**
  * Конвертация записи микрофона в WAV 16 кГц моно.
  *
- * Зачем: браузер пишет webm/opus, а провайдер Whisper на OpenRouter такой контейнер
- * не декодирует — модель «слышит тишину» и выдает заученные галлюцинации
- * («Продолжение следует...»). На WAV 16 кГц распознавание работает корректно.
+ * Приводит разные форматы записи браузера к одному входному формату для распознавания.
  */
 
 const TARGET_RATE = 16000;
@@ -37,7 +35,7 @@ export async function blobToWav16k(blob: Blob): Promise<Blob> {
   return encodeWav(rendered.getChannelData(0));
 }
 
-/** Средняя громкость (RMS) — чтобы не гонять тишину в Whisper и не ловить галлюцинации. */
+/** Средняя громкость (RMS) для отсечения записей без слышимой речи. */
 export function rms(samples: Float32Array): number {
   let sum = 0;
   for (let i = 0; i < samples.length; i++) sum += samples[i] * samples[i];

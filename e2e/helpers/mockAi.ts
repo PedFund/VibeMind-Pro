@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 /**
  * Перехватывает все AI-роуты и отдаёт заготовленные ответы.
  *
- * Зачем: живой OpenRouter отвечает 8–30 секунд, стоит денег и каждый раз выдаёт
+ * Зачем: живой WikiVibe отвечает 8–30 секунд, стоит денег и каждый раз выдаёт
  * другой текст — тесты были бы медленными, дорогими и «мигающими» (см. TESTING.md, 4.1).
  * Формы ответов соответствуют схемам из src/lib/schemas.ts и тому, что реально
  * возвращают роуты, — иначе мок разойдётся с продом.
@@ -135,7 +135,7 @@ export async function mockAi(page: Page) {
     route.fulfill({ json: AI_FIXTURES.extractDiagnostics })
   );
   await page.route("**/api/transcribe", (route) =>
-    route.fulfill({ json: AI_FIXTURES.transcribe })
+    route.fulfill({ json: route.request().method() === "GET" ? { available: true } : AI_FIXTURES.transcribe })
   );
   // Парсинг сайта компании — внешняя сеть, тоже не дёргаем
   await page.route("**/api/parse-site", (route) =>

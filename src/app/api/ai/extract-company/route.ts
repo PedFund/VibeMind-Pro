@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { chatJson } from "@/lib/openrouter";
+import { chatJson } from "@/lib/wizardAi";
 import { USER_ROLES } from "@/lib/pricing";
 
 export const runtime = "nodejs";

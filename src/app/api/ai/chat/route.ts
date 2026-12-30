@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { chatCompletion } from "@/lib/openrouter";
+import { chatCompletion } from "@/lib/wizardAi";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
