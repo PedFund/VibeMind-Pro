@@ -120,7 +120,9 @@ export default function ConsultationWidget() {
                 <p className="rounded-2xl bg-[#edf6f5] p-3">Здравствуйте! Задайте вопрос об обучении команды или внедрении ИИ.</p>
                 {messages.map((message, index) => (
                   <p key={index} className={`max-w-[95%] whitespace-pre-wrap break-words rounded-2xl p-3 ${message.role === "user" ? "ml-auto bg-[#c9f3ed]" : "bg-[#edf6f5]"}`}>
-                    {message.content}
+                    {message.role === "assistant"
+                      ? message.content.replace(/\*\*([^*\r\n]+)\*\*/g, "$1")
+                      : message.content}
                   </p>
                 ))}
               </div>
